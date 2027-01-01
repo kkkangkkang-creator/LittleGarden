@@ -1,0 +1,12 @@
+{
+  "display_name": "작은 정원 (LittleGarden)",
+  "loading_order": 130,
+  "requires": [],
+  "optional": [],
+  "dependencies": [],
+  "js": "index.js",
+  "author": "kkkangkkang-creator",
+  "version": "0.1.0",
+  "homePage": "https://github.com/kkkangkkang-creator/LittleGarden",
+  "auto_update": false
+}
