@@ -35,6 +35,18 @@ const pal = {
   c: '#efbf89',
 };
 const patterns = {
+  berry:
+    '...d..dd/..dmgdgmd/..ddmgmd../.kkggmggkk./krppgggprrk/krwyrrryrrk/krprryrrrrk/.kryrrryrk/.krrryrrrk/..krprrrk/...kryrk/....krk/.....k',
+  corn: '......kk/.....kyyk/....klylyk/...kyoyyyk/..klyyyoykd/..kyoyyymmd/.dkyyyymmgd/.dmgoymmgd/.dmmgmmmgd/..dmmmggd/..dmmggd/...dggd/....dd',
+  pie: '....b..b/...b..b/....b..b/..kkkkkk/.klyyoyyk/kyoyoyoyyk/kyyoyoyoyk/kbbbbbbbbk/.kwwwwwwk/..kkkkkk',
+  bread:
+    '..kkkkkk/.klllyyykk/kyoyyoyyyok/kllyyyoyyyok/klyyoyyyoyok/kyyyyoyyyobk/koyyyyyyoobk/.kkooooobbk/...kkkkkkk',
+  jam: '..kkkkkkk/.krwrwrwrk/.kkkkkkkkk/..kwwwwwk/.kprrrrrrk/.kwrrrrrrk/.kwwwwwwwk/.kwwrrwwwk/.kwwrrwwwk/.kccccccck/.krrrrrrbk/..kkkkkkk',
+  fertilizer:
+    '...kkkkkk/...kcccbk/....kbbk/...kkkkkk/..kcccccck/.kcccccccck/kccddcdddcck/kccdgddgdcbk/kcccddgdccbk/kccccdgcccbk/kbccccdcccbk/.kbbbbbbbbk/..kkkkkkkk',
+  water:
+    '.....kk/....ksak/....ksak/...ksssak/..kwsssaak/.kwssssaak/.kssssssaak/.kssssa aaak/.kaaaaaaaak/..kaaaa aak/...kkkkkk',
+
   leaf: '........ddd/.ddd...dmmd/.dtmd.dgmmd/.dgmmdgmggd/..dggdgddd/...ddgd/.....gd/.....dd',
   coin: '...kkkkk/..kyyyylk/.kyllllyyk/kylbbbyyybk/kylbylyyybk/kylbylyyybk/kyybbyyyybk/koyyyyyyobk/.koyyyoobk/..koooobk/...kkkkk',
   heart:
@@ -56,21 +68,21 @@ const patterns = {
   egg: '...kkk/..kwwwk/.kwwwwwk/.kwywwwk/kwyyywwwk/kwwywwwwk/kwwwwyyck/kcwwwwwck/kccwwwcck/.kccccck/..kkkkk',
   paw: '...kk.kk/..kookook/kkkookookkk/kokkk kkkkok/kok..kk..kok/.k..ko ok..k/...kooo ok/..kooooo ok/.kooooooook/.koookkoo ok/..kkk..kkk',
 };
+export function stamp(g, key, left = 0, top = 0, scale = 1) {
+  let rows = patterns[key].replace(/ /g, '').split('/'),
+    xx = Math.floor((16 - Math.max(...rows.map((r) => r.length))) / 2),
+    yy = Math.floor((16 - rows.length) / 2);
+  rows.forEach((r, y) =>
+    [...r].forEach((p, x) => {
+      if (pal[p]) {
+        g.fillStyle = pal[p];
+        g.fillRect(left + (xx + x) * scale, top + (yy + y) * scale, scale, scale);
+      }
+    }),
+  );
+}
 function paint(root, src) {
-  root.querySelectorAll('canvas[data-k]').forEach((c) => {
-    let g = c.getContext('2d'),
-      rows = patterns[c.dataset.k].replace(/ /g, '').split('/'),
-      xx = Math.floor((16 - Math.max(...rows.map((r) => r.length))) / 2),
-      yy = Math.floor((16 - rows.length) / 2);
-    rows.forEach((r, y) =>
-      [...r].forEach((p, x) => {
-        if (pal[p]) {
-          g.fillStyle = pal[p];
-          g.fillRect(xx + x, yy + y, 1, 1);
-        }
-      }),
-    );
-  });
+  root.querySelectorAll('canvas[data-k]').forEach((c) => stamp(c.getContext('2d'), c.dataset.k));
   root.querySelectorAll('[data-fox]').forEach((c) => draw(src, c, +c.dataset.fox, 0));
 }
 function draw(src, c, d, p) {
@@ -235,7 +247,7 @@ function garden(c, theme) {
     flower(i % 2 ? x : 179 - x, mid + 9 + rand(Math.max(4, h - mid - 22)));
   }
 }
-export { ico, svg, paint, draw, foxIcon, garden };
+export { ico, svg, paint, draw, foxIcon, garden, eyes };
 
 // Original 40px fox poses, drawn in local sprite coordinates.
 function eyes(c) {

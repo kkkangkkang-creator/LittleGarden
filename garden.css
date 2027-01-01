@@ -617,13 +617,14 @@ label {
 }
 #arrival {
   position: absolute;
-  right: 12px;
-  top: 58px;
+  left: 12px;
+  top: 4px;
+  font-size: 13px;
   background: var(--green);
   color: white;
   z-index: 4;
   min-height: 48px;
-  padding: 0 14px;
+  padding: 0 9px;
 }
 #arrival[hidden] {
   display: none;
@@ -644,4 +645,156 @@ label {
   .name {
     max-width: 72px;
   }
+}
+/* Place scenes use the same tap and spacing units as the garden. */
+.room-head {
+  min-height: 48px;
+}
+.room-head .secondary {
+  width: auto;
+  font-size: 14px;
+  padding: 0 16px;
+}
+#place-art,
+.place-art {
+  width: 100%;
+  display: block;
+  border-radius: var(--r);
+  position: relative;
+  overflow: hidden;
+}
+.place-art {
+  isolation: isolate;
+}
+.bed {
+  position: absolute;
+  width: 26.667%;
+  border-radius: 4px;
+  align-items: flex-end;
+}
+.bed:active,
+.orchard:active {
+  background: #fff4;
+}
+.bed.ready span {
+  background: #fff7d6;
+  color: #7b3f19;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: 6px;
+  box-shadow: 0 2px #864a2e;
+}
+.orchard {
+  position: absolute;
+  left: 5%;
+  top: 0;
+  width: 79%;
+  justify-content: center;
+  padding-left: 24%;
+}
+.orchard span,
+.pin span,
+.hot span {
+  background: #fff6d9;
+  border-radius: 8px;
+  padding: 3px 9px;
+  color: #624322;
+  box-shadow: 0 2px 0 #784b32;
+  white-space: nowrap;
+}
+.orchard:disabled {
+  opacity: 1;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+}
+.pin:active {
+  transform: translate(-50%, -48%);
+}
+.pin[aria-pressed='true'] span {
+  background: #205a42;
+  color: white;
+  box-shadow:
+    0 2px 0 #133c30,
+    0 0 0 2px #ffea93;
+}
+.pin:disabled {
+  opacity: 0.85;
+}
+.pin span {
+  font-size: 13px;
+}
+.tabs.halves {
+  grid-template-columns: 1fr 1fr;
+}
+.hot {
+  position: absolute;
+  height: 34%;
+  width: 20%;
+  top: 11%;
+  font-size: 12px;
+  align-items: flex-start;
+}
+.hot span {
+  padding: 0 7px;
+  line-height: 20px;
+  position: relative;
+}
+.hot span:after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 4px);
+  border: 4px solid transparent;
+  border-top: 5px solid #fff6d9;
+  border-bottom: none;
+}
+.hot.house {
+  left: max(12%, 48px);
+}
+.hot.tree {
+  right: 0;
+  width: 18%;
+}
+.hot.woods {
+  left: 0;
+  width: 12%;
+  align-items: flex-end;
+  top: 6%;
+}
+.hot.woods span {
+  transform: translateY(-8px);
+}
+@container (height < 698px) {
+  .hot {
+    top: 0;
+    height: 44%;
+  }
+  .hot.woods {
+    top: 0;
+  }
+}
+#study-feedback .notice {
+  margin: 0;
+}
+.room-head + canvas {
+  background: #f8eabf;
+}
+#panel .spread h3 {
+  overflow-wrap: anywhere;
+}
+#panel:has(#arrival:not([hidden])) header h1 {
+  visibility: hidden;
+}
+main.trading .notice {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--cream);
+}
+main.trading .item {
+  scroll-margin-top: 56px;
 }

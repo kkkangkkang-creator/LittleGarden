@@ -1,3 +1,4 @@
+import { farmDefaults, crops, goods, meals, routes, tend, priceOfRow } from './crops.js';
 // Keep timers as deadlines. No updates run for stored pets or a closed garden.
 export const jobs = { farm: '농부', scout: '탐험가' };
 export const species = [
@@ -26,7 +27,17 @@ export const species = [
 ];
 export function restore(s) {
   if (s.version !== 1) throw Error('Unsupported save version');
-  return { pets: [], active: 0, apples: 4, pies: 0, ripe: 0, trip: 0, theme: 0, ...s };
+  return {
+    pets: [],
+    active: 0,
+    apples: 4,
+    pies: 0,
+    ripe: 0,
+    trip: 0,
+    theme: 0,
+    ...farmDefaults(),
+    ...s,
+  };
 }
 export const stage = (p) =>
   p.job
@@ -39,8 +50,8 @@ export const stage = (p) =>
 export function bonus(s, job) {
   return Math.min(50, s.pets.filter((p) => p.job === job).length * 5);
 }
-export function duration(s, job) {
-  return ((job === 'farm' ? 180000 : 120000) * (100 - bonus(s, job))) / 100;
+export function duration(s, job, seconds = job === 'farm' ? 180 : 120) {
+  return (seconds * 1000 * (100 - bonus(s, job))) / 100;
 }
 export function change(old, action, value, now = Date.now()) {
   const s = { ...old },
@@ -74,15 +85,19 @@ export function change(old, action, value, now = Date.now()) {
         love: Math.min(100, p.love + (action === 'play' ? 3 : 2)),
       });
       break;
+    case 'feed':
     case 'apples':
-    case 'pies':
-      if (!s[action] || p.food >= 100) return;
-      s[action]--;
+    case 'pies': {
+      const key = action === 'feed' ? value : action;
+      const item = goods[key];
+      if (!old.pets[old.active] || !item?.fill || !s[key] || p.food >= 100) return;
+      s[key]--;
       patch({
-        food: Math.min(100, p.food + (action === 'pies' ? 35 : 15)),
+        food: Math.min(100, p.food + item.fill),
         love: Math.min(100, p.love + 2),
       });
       break;
+    }
     case 'lesson':
       if (p.job || !Object.hasOwn(jobs, value) || p.farm + p.scout >= 5) return;
       patch({ [value]: p[value] + 1, food: Math.max(0, p.food - 10) });
@@ -98,29 +113,64 @@ export function change(old, action, value, now = Date.now()) {
       s.apples += 3;
       s.ripe = now + duration(s, 'farm');
       break;
-    case 'trip':
-      if (s.trip > now) return;
-      if (s.trip) {
-        s.coins += 25;
-        s.apples += 2;
-        s.trip = 0;
-      } else s.trip = now + duration(s, 'scout');
+
+    case 'sow':
+    case 'pick':
+    case 'water':
+    case 'fertilize': {
+      s.plots = old.plots.slice();
+      const ms = action === 'sow' ? duration(s, 'farm', crops[value?.crop]?.sec) : 0;
+      return tend(s, action, value, now, ms);
+    }
+    case 'expand': {
+      const cost = priceOfRow(s);
+      if (s.coins < cost || value !== s.plots.length) return;
+      s.coins -= cost;
+      s.plots = s.plots.concat([null, null, null]);
       break;
-    case 'cook':
-      if (s.apples < 2) return;
-      s.apples -= 2;
-      s.pies++;
+    }
+    case 'depart': {
+      if (s.trip || !Object.hasOwn(routes, value)) return;
+      s.route = value;
+      s.trip = now + duration(s, 'scout', routes[value].sec);
       break;
-    case 'buy':
-      if (s.coins < 10) return;
-      s.coins -= 10;
-      s.apples++;
+    }
+    case 'claim': {
+      if (!s.trip || s.trip > now) return;
+      const r = routes[s.route];
+      s.coins += r.coins;
+      s[r.item] += r.count;
+      s.trip = 0;
       break;
-    case 'sell':
-      if (!s.pies) return;
-      s.pies--;
-      s.coins += 15;
+    }
+    case 'cook': {
+      const m = meals[value];
+      if (!m?.ingredient || s[m.ingredient] < 2) return;
+      s[m.ingredient] -= 2;
+      s[value]++;
       break;
+    }
+    case 'seed': {
+      const c = crops[value];
+      if (!c?.price || s.coins < c.price) return;
+      s.coins -= c.price;
+      s.seeds = { ...s.seeds, [value]: s.seeds[value] + 1 };
+      break;
+    }
+    case 'buy': {
+      const cost = goods[value]?.price;
+      if (!['apples', 'fertilizer'].includes(value) || s.coins < cost) return;
+      s.coins -= cost;
+      s[value]++;
+      break;
+    }
+    case 'sell': {
+      const price = goods[value]?.sell;
+      if (!price || !s[value]) return;
+      s.coins += price;
+      s[value]--;
+      break;
+    }
     case 'theme':
       s.theme = 1 - s.theme;
       break;
